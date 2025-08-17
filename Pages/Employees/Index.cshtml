@@ -1,0 +1,92 @@
+﻿
+
+@page
+@model PerformanceFeedbackSystem.Pages.Employees.IndexModel
+@{
+    ViewData["Title"] = "Employees";
+}
+
+
+<h1>Employees</h1>
+
+<div>
+    <form id="addEmployeeForm">
+        <fieldset>
+            <legend>Add Employee</legend>
+            <div>
+                <label>Name</label><br />
+                <input id="empName" required />
+            </div>
+            <div style="margin-top:6px;">
+                <label>Department</label><br />
+                <input id="empDept" required />
+            </div>
+            <button type="submit" style="margin-top:10px;">Add</button>
+        </fieldset>
+    </form>
+</div>
+
+<hr />
+
+<table id="employeesTable" border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th style="text-align:left;">ID</th>
+            <th style="text-align:left;">Name</th>
+            <th style="text-align:left;">Department</th>
+            <th style="text-align:left;">Actions</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    const apiBase = '/api/employees';
+
+    async function loadEmployees() {
+        const res = await fetch(apiBase);
+        const data = await res.json();
+        const tbody = document.querySelector('#employeesTable tbody');
+        tbody.innerHTML = '';
+        if (!data.length) {
+            tbody.innerHTML = `<tr><td colspan="4">No employees yet.</td></tr>`;
+            return;
+        }
+        for (const e of data) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${e.id}</td>
+                <td>${e.name ?? ''}</td>
+                <td>${e.department ?? ''}</td>
+                <td>
+                    <a href="/Employees/Feedback/${e.id}">View Feedback</a>
+                    <button data-id="${e.id}" class="deleteBtn" style="margin-left:8px;">Delete</button>
+                </td>`;
+            tbody.appendChild(tr);
+        }
+        document.querySelectorAll('.deleteBtn').forEach(btn => {
+            btn.addEventListener('click', async (ev) => {
+                const id = ev.target.getAttribute('data-id');
+                if (!confirm('Delete employee ' + id + ' (and their feedback)?')) return;
+                await fetch(`${apiBase}/${id}`, { method: 'DELETE' });
+                await loadEmployees();
+            });
+        });
+    }
+
+    document.getElementById('addEmployeeForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const name = document.getElementById('empName').value.trim();
+        const department = document.getElementById('empDept').value.trim();
+        if (!name || !department) return;
+        await fetch(apiBase, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, department })
+        });
+        ev.target.reset();
+        await loadEmployees();
+    });
+
+    loadEmployees();
+</script>

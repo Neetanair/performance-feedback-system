@@ -1,0 +1,130 @@
+﻿@page "{id:int}"
+@model PerformanceFeedback.Pages.Employees.FeedbackModel
+@{
+    ViewData["Title"] = "Employee Feedback";
+}
+
+<h1>Employee Feedback</h1>
+
+<div>
+    <a href="/Employees">← Back to Employees</a>
+</div>
+
+<div id="employeeHeader" style="margin:10px 0;"></div>
+
+<section style="margin-top:16px;">
+    <h3>Add Feedback</h3>
+    <form id="addFeedbackForm">
+        <div>
+            <label>Reviewer Name</label><br />
+            <input id="revName" required />
+        </div>
+        <div style="margin-top:6px;">
+            <label>Rating</label><br />
+            <select id="rating" required>
+                <option value="">Select</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+            </select>
+        </div>
+        <div style="margin-top:6px;">
+            <label>Comments</label><br />
+            <textarea id="comments" rows="3"></textarea>
+        </div>
+        <button type="submit" style="margin-top:10px;">Submit</button>
+    </form>
+</section>
+
+<section style="margin-top:24px;">
+    <h3>Feedback History</h3>
+    <table id="fbTable" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th style="text-align:left;">ID</th>
+                <th style="text-align:left;">Reviewer</th>
+                <th style="text-align:left;">Rating</th>
+                <th style="text-align:left;">Comments</th>
+                <th style="text-align:left;">Date (UTC)</th>
+                <th style="text-align:left;">Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</section>
+
+<script>
+    const employeeId = @Model.Id;
+    const empApi = `/api/employees/${employeeId}`;
+    const fbListApi = `/api/employees/${employeeId}/feedback`;
+    const fbItemApi = `/api/feedback`;
+
+    async function loadEmployee() {
+        const res = await fetch(empApi);
+        if (res.ok) {
+            const e = await res.json();
+            document.getElementById('employeeHeader').innerHTML =
+                `<strong>Employee:</strong> ${e.name} (Dept: ${e.department}) — <em>ID ${e.id}</em>`;
+        } else {
+            document.getElementById('employeeHeader').textContent = 'Employee not found.';
+        }
+    }
+
+    async function loadFeedback() {
+        const res = await fetch(fbListApi);
+        const data = res.ok ? await res.json() : [];
+        const tbody = document.querySelector('#fbTable tbody');
+        tbody.innerHTML = '';
+        if (!data.length) {
+            tbody.innerHTML = `<tr><td colspan="6">No feedback yet.</td></tr>`;
+            return;
+        }
+        for (const f of data) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${f.id}</td>
+                <td>${f.reviewerName ?? ''}</td>
+                <td>${f.rating}</td>
+                <td>${f.comments ?? ''}</td>
+                <td>${new Date(f.date).toISOString().replace('T',' ').substring(0,19)}</td>
+                <td>
+                    <button data-id="${f.id}" class="delBtn">Delete</button>
+                </td>`;
+            tbody.appendChild(tr);
+        }
+        document.querySelectorAll('.delBtn').forEach(btn => {
+            btn.addEventListener('click', async (ev) => {
+                const id = ev.target.getAttribute('data-id');
+                if (!confirm('Delete feedback ' + id + '?')) return;
+                await fetch(`${fbItemApi}/${id}`, { method: 'DELETE' });
+                await loadFeedback();
+            });
+        });
+    }
+
+    document.getElementById('addFeedbackForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const reviewerName = document.getElementById('revName').value.trim();
+        const rating = parseInt(document.getElementById('rating').value, 10);
+        const comments = document.getElementById('comments').value;
+
+        if (!reviewerName || !rating) return;
+
+        await fetch(fbListApi, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reviewerName, rating, comments })
+        });
+
+        ev.target.reset();
+        await loadFeedback();
+    });
+
+    (async function init() {
+        await loadEmployee();
+        await loadFeedback();
+    })();
+</script>
+

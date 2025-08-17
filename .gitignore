@@ -1,0 +1,28 @@
+# Visual Studio cache
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# Entity Framework Migrations backups
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+
+# Sensitive config (you can keep appsettings.json if you want)
+appsettings.*.json
