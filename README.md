@@ -5,28 +5,29 @@ This project demonstrates how employees can be managed and how feedback can be a
 
 ---
 
-## 🚀 Features
-- 👤 **Employee Management**
+## Features
+- **Employee Management**
   - Add employees (name, department)
   - View list of employees
-- ⭐ **Performance Feedback**
+- **Performance Feedback**
   - Add feedback per employee (reviewer name, rating, comments)
   - View feedback history
   - Delete feedback entries
-- 🌐 **RESTful API**
+- **RESTful API**
   - Built with ASP.NET Core Web API
   - Supports CRUD operations
-- 💾 **Database Integration**
+- **Database Integration**
   - Uses **SQL Server (LocalDB)** with Entity Framework Core
   - Includes EF migrations
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 - **Backend:** ASP.NET Core 8 Razor Pages + MVC
 - **API:** RESTful API with ASP.NET Core
 - **Database:** SQL Server (LocalDB) + Entity Framework Core
 - **Frontend:** Razor Pages + Vanilla JavaScript (Fetch API)
+
 
 
 
