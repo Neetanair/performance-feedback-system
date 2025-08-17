@@ -1,4 +1,4 @@
-# 📝 Performance Feedback System (ASP.NET Core + REST API)
+# Performance Feedback System (ASP.NET Core + REST API)
 
 A simple **HR performance feedback system** built with **ASP.NET Core Razor Pages, MVC, and RESTful APIs**.  
 This project demonstrates how employees can be managed and how feedback can be added, viewed, and deleted.
@@ -27,6 +27,7 @@ This project demonstrates how employees can be managed and how feedback can be a
 - **API:** RESTful API with ASP.NET Core
 - **Database:** SQL Server (LocalDB) + Entity Framework Core
 - **Frontend:** Razor Pages + Vanilla JavaScript (Fetch API)
+
 
 
 
